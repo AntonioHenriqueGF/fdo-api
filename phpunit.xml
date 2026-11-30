@@ -20,6 +20,14 @@
     <!-- <server> (e não <env>) porque o Laravel lê $_SERVER primeiro, onde ficam as variáveis do Docker (env_file). -->
     <php>
         <server name="APP_ENV" value="testing"/>
+        <!--
+            APP_KEY exclusiva dos testes, versionada de propósito (não é segredo).
+            Foi gerada aleatoriamente e serve só para criptografar sessões e cookies
+            que nascem e morrem dentro da suíte, contra o banco *_testing.
+            Ela não abre nada em nenhum ambiente real. Nunca reutilize esta chave
+            no .env de produção ou de desenvolvimento: lá ela seria um segredo.
+        -->
+        <server name="APP_KEY" value="base64:KD2UMz6h8vX2RINbANeCNt5bxPRj2kKoc7wm6/zGfhg="/>
         <server name="APP_MAINTENANCE_DRIVER" value="file"/>
         <server name="BCRYPT_ROUNDS" value="4"/>
         <server name="BROADCAST_CONNECTION" value="null"/>

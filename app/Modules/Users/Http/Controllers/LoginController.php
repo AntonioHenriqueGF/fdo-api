@@ -18,7 +18,7 @@ class LoginController extends Controller
         try {
             return $this->successResponse('Login successful!', $loginUseCase->execute($request->only(['email', 'password']), $request->session()));
         } catch (AuthenticationException $th) {
-            return $this->errorResponse($th->getMessage(), $th->getTrace(), 401);
+            return $this->errorResponse($th->getMessage(), null, 401);
         } catch (\Exception $th) {
             return $this->errorResponse('An error occurred during login.', $th->getMessage(), 500);
         }
@@ -30,7 +30,7 @@ class LoginController extends Controller
         try {
             return $this->successResponse('User retrieved successfully!', $meUseCase->execute());
         } catch (AuthenticationException $th) {
-            return $this->errorResponse($th->getMessage(), $th->getTrace(), 401);
+            return $this->errorResponse($th->getMessage(), null, 401);
         } catch (\Exception $th) {
             return $this->errorResponse('An error occurred while retrieving the user.', $th->getMessage(), 500);
         }
@@ -40,6 +40,7 @@ class LoginController extends Controller
     {
         try {
             $logoutUseCase->execute($request);
+
             return $this->successResponse('Logout successful!');
         } catch (\Exception $th) {
             return $this->errorResponse('An error occurred during logout.', $th->getMessage(), 500);
