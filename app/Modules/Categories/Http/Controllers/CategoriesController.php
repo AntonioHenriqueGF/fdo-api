@@ -20,7 +20,7 @@ class CategoriesController extends Controller
 
             return $this->successResponse('Categories retrieved successfully', $categories);
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while retrieving categories: ' . $th->getMessage(), 500);
+            return $this->errorResponse('An error occurred while retrieving categories: '.$th->getMessage(), null, 500);
         }
     }
 
@@ -31,7 +31,7 @@ class CategoriesController extends Controller
 
             return $this->successResponse('Category created successfully', $category, 201);
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while creating the category', $th->getMessage(), 500);
+            return $this->errorResponse('An error occurred while creating the category', $th->getMessage(), null, 500);
         }
     }
 
@@ -42,9 +42,9 @@ class CategoriesController extends Controller
 
             return $this->successResponse('Category deleted successfully', $category);
         } catch (\RuntimeException $th) {
-            return $this->errorResponse($th->getMessage(), 404);
+            return $this->errorResponse($th->getMessage(), null, 404);
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while deleting the category: ' . $th->getMessage(), 500);
+            return $this->errorResponse('An error occurred while deleting the category: '.$th->getMessage(), null, 500);
         }
     }
 
@@ -55,9 +55,9 @@ class CategoriesController extends Controller
 
             return $this->successResponse('Category updated successfully', $category);
         } catch (\RuntimeException $th) {
-            return $this->errorResponse($th->getMessage(), 404);
+            return $this->errorResponse($th->getMessage(), null, 404);
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while updating the category: ' . $th->getMessage(), 500);
+            return $this->errorResponse('An error occurred while updating the category: '.$th->getMessage(), null, 500);
         }
     }
 
@@ -68,9 +68,9 @@ class CategoriesController extends Controller
 
             return $this->successResponse('Category income flag updated successfully', $category);
         } catch (\RuntimeException $th) {
-            return $this->errorResponse($th->getMessage(), 404);
+            return $this->errorResponse($th->getMessage(), null, 404);
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while updating category income flag: ' . $th->getMessage(), 500);
+            return $this->errorResponse('An error occurred while updating category income flag: '.$th->getMessage(), null, 500);
         }
     }
 }

@@ -16,9 +16,10 @@ class RulesController extends Controller
     {
         try {
             $rules = $useCase->execute($categoryId);
+
             return $this->successResponse('Rules retrieved successfully', $rules);
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while retrieving rules', $th->getMessage(), 500);
+            return $this->errorResponse('An error occurred while retrieving rules', $th->getMessage(), null, 500);
         }
     }
 
@@ -26,9 +27,10 @@ class RulesController extends Controller
     {
         try {
             $rule = $useCase->execute($categoryId, $request->only(['pattern', 'priority']));
+
             return $this->successResponse('Rule created successfully', $rule, 201);
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while creating the rule', $th->getMessage(), 500);
+            return $this->errorResponse('An error occurred while creating the rule', $th->getMessage(), null, 500);
         }
     }
 
@@ -36,11 +38,12 @@ class RulesController extends Controller
     {
         try {
             $rule = $useCase->execute($ruleId);
+
             return $this->successResponse('Rule deleted successfully', $rule);
         } catch (\RuntimeException $th) {
-            return $this->errorResponse($th->getMessage(), 404);
+            return $this->errorResponse($th->getMessage(), null, 404);
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while deleting the rule', $th->getMessage(), 500);
+            return $this->errorResponse('An error occurred while deleting the rule', $th->getMessage(), null, 500);
         }
     }
 
@@ -48,11 +51,12 @@ class RulesController extends Controller
     {
         try {
             $rule = $useCase->execute($ruleId, $request->only(['pattern', 'priority']));
+
             return $this->successResponse('Rule updated successfully', $rule);
         } catch (\RuntimeException $th) {
-            return $this->errorResponse($th->getMessage(), 404);
+            return $this->errorResponse($th->getMessage(), null, 404);
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while updating the rule', $th->getMessage(), 500);
+            return $this->errorResponse('An error occurred while updating the rule', $th->getMessage(), null, 500);
         }
     }
 
@@ -60,9 +64,10 @@ class RulesController extends Controller
     {
         try {
             $useCase->execute();
+
             return $this->successResponse('Rules reprocessing job dispatched successfully');
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while dispatching the reprocessing job', $th->getMessage(), 500);
+            return $this->errorResponse('An error occurred while dispatching the reprocessing job', $th->getMessage(), null, 500);
         }
     }
 }

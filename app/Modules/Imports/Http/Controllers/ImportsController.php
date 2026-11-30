@@ -19,9 +19,9 @@ class ImportsController extends Controller
 
             return $this->successResponse('File import job dispatched successfully!', $result);
         } catch (\InvalidArgumentException $th) {
-            return $this->errorResponse('Invalid argument: '.$th->getMessage(), 400);
+            return $this->errorResponse('Invalid argument: '.$th->getMessage(), null, 400);
         } catch (\Exception $th) {
-            return $this->errorResponse('An error occurred while dispatching file import.', $th->getMessage(), 500);
+            return $this->errorResponse('An error occurred while dispatching file import.', $th->getMessage(), null, 500);
         }
     }
 
@@ -32,7 +32,7 @@ class ImportsController extends Controller
 
             return $this->successResponse('List of imports retrieved successfully!', $result);
         } catch (\Exception $th) {
-            return $this->errorResponse('An error occurred while retrieving the list of imports.', $th->getMessage(), 500);
+            return $this->errorResponse('An error occurred while retrieving the list of imports.', $th->getMessage(), null, 500);
         }
     }
 
@@ -43,9 +43,9 @@ class ImportsController extends Controller
 
             return $this->successResponse('Import deleted successfully!', ['import_id' => $importId]);
         } catch (ModelNotFoundException $th) {
-            return $this->errorResponse('Import not found.', 404);
+            return $this->errorResponse('Import not found.', null, 404);
         } catch (\Exception $th) {
-            return $this->errorResponse('An error occurred while deleting the import.', $th->getMessage(), 500);
+            return $this->errorResponse('An error occurred while deleting the import.', $th->getMessage(), null, 500);
         }
     }
 }
