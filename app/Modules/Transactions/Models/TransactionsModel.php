@@ -3,6 +3,7 @@
 namespace App\Modules\Transactions\Models;
 
 use App\Modules\Categories\Models\RulesModel;
+use App\Modules\Categories\Services\RuleMatcher;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
@@ -111,19 +112,15 @@ class TransactionsModel extends Model
 
     private function matchTransactionByRules(Collection $rules, string $description, int $userId): array
     {
-        $matchedRuleId = null;
-        $matchedCategoryId = null;
+        $rule = (new RuleMatcher)->findMatchingRule($rules, $description);
 
-        foreach ($rules as $rule) {
-            if (preg_match("/$rule->rul_pattern/", mb_strtoupper($description))) {
-                Log::info("Transaction description '{$description}' matched rule pattern '{$rule->rul_pattern}' for user ID {$userId}.");
-                $matchedRuleId = $rule->rul_id;
-                $matchedCategoryId = $rule->rul_category_id;
-                break;
-            }
+        if (! $rule) {
+            return [null, null];
         }
 
-        return [$matchedRuleId, $matchedCategoryId];
+        Log::info("Transaction description '{$description}' matched rule pattern '{$rule->rul_pattern}' for user ID {$userId}.");
+
+        return [$rule->rul_id, $rule->rul_category_id];
     }
 
     /**
