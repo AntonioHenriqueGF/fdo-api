@@ -5,6 +5,7 @@ namespace App\Modules\Transactions\Models;
 use App\Modules\Categories\Models\RulesModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -224,7 +225,10 @@ class TransactionsModel extends Model
     {
         $query = DB::table('transactions')
             ->select('tra_date', DB::raw('SUM(tra_amount) as total_amount'), 'daily_balances.dba_closing_balance')
-            ->join('daily_balances', 'transactions.tra_date', '=', 'daily_balances.dba_date')
+            ->join('daily_balances', function (JoinClause $join): void {
+                $join->on('transactions.tra_date', '=', 'daily_balances.dba_date')
+                    ->on('transactions.tra_user_id', '=', 'daily_balances.dba_user_id');
+            })
             ->where('tra_user_id', $userId);
 
         if ($dateStart) {
