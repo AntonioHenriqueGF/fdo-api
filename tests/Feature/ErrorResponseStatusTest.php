@@ -1,11 +1,19 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Categories\UseCases\CreateCategoriesUseCases;
+use App\Modules\Categories\UseCases\CreateRulesUseCases;
 use App\Modules\Categories\UseCases\DeleteCategoriesUseCases;
+use App\Modules\Categories\UseCases\DeleteRulesUseCases;
 use App\Modules\Categories\UseCases\ListCategoriesUseCases;
+use App\Modules\Categories\UseCases\ListRulesUseCases;
+use App\Modules\Categories\UseCases\ReprocessRulesUseCases;
 use App\Modules\Categories\UseCases\UpdateCategoriesUseCases;
 use App\Modules\Categories\UseCases\UpdateCategoryIncomeUseCases;
+use App\Modules\Categories\UseCases\UpdateRulesUseCases;
+use App\Modules\Imports\UseCases\DeleteImportUseCase;
 use App\Modules\Imports\UseCases\ImportFileUseCase;
+use App\Modules\Imports\UseCases\ListImportsUseCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -142,6 +150,30 @@ describe('unexpected error responses', function () {
         'delete' => [DeleteCategoriesUseCases::class, 'DELETE', '/api/categories/1', []],
         'update' => [UpdateCategoriesUseCases::class, 'PUT', '/api/categories/1', ['description' => 'New']],
         'update income' => [UpdateCategoryIncomeUseCases::class, 'PATCH', '/api/categories/1/income', ['cat_is_income' => true]],
+    ]);
+
+    it('returns 500 when a rule or import action fails unexpectedly', function (string $useCase, string $method, string $uri, array $payload) {
+        $this->mock($useCase)
+            ->shouldReceive('execute')
+            ->andThrow(new Exception('Database is down'));
+
+        $this->json($method, $uri, $payload)
+            ->assertInternalServerError()
+            ->assertJsonPath('status', 'error');
+    })->with([
+        'create category' => [CreateCategoriesUseCases::class, 'POST', '/api/categories', ['description' => 'New']],
+        'list rules' => [ListRulesUseCases::class, 'GET', '/api/categories/1/rules', []],
+        'create rule' => [CreateRulesUseCases::class, 'POST', '/api/categories/1/rules', ['pattern' => 'UBER', 'priority' => 1]],
+        'delete rule' => [DeleteRulesUseCases::class, 'DELETE', '/api/categories/1/rules/1', []],
+        'update rule' => [UpdateRulesUseCases::class, 'PUT', '/api/categories/1/rules/1', ['pattern' => 'UBER', 'priority' => 1]],
+        'reprocess rules' => [ReprocessRulesUseCases::class, 'POST', '/api/reprocess-rules', []],
+        'import file' => [ImportFileUseCase::class, 'POST', '/api/import', [
+            'fileName' => 'file.csv',
+            'fileHash' => 'abc123',
+            'normalized' => [['amount' => 10, 'date_yyyymmdd' => '2026-07-01', 'description' => 'Item']],
+        ]],
+        'list imports' => [ListImportsUseCase::class, 'GET', '/api/import', []],
+        'delete import' => [DeleteImportUseCase::class, 'DELETE', '/api/import/1', []],
     ]);
 
     it('returns 400 without leaking the status code as data when the import has invalid arguments', function () {
