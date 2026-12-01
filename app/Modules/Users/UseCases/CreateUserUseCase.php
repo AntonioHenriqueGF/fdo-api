@@ -12,35 +12,35 @@ class CreateUserUseCase
     public function __construct(
         private UsersModel $userModel
     ) {}
+
     public function execute(array $data, Session $session): mixed
     {
-        $user = null;
         try {
-            $user = $this->userModel->createUser($data);
+            $this->userModel->createUser($data);
         } catch (\Exception $e) {
-            // Handle exceptions, log errors, etc.
-            throw new \RuntimeException('Failed to create user: ' . $e->getMessage());
+            throw new \RuntimeException('Failed to create user: '.$e->getMessage());
         }
 
+        $credentials = [
+            'use_email' => $data['email'],
+            'password' => $data['password'],
+        ];
+
+        if (! Auth::attempt($credentials)) {
+            throw new AuthenticationException;
+        }
+
+        $user = Auth::user();
+
         try {
-            $credentials = [
-                'use_email' => $data['email'],
-                'password' => $data['password'],
-            ];
-
-            if (!Auth::attempt($credentials)) {
-                throw new AuthenticationException();
-            }
-
             if ($session) {
                 $session->regenerate();
-                $session->put('user_id', $user->id);
+                $session->put('user_id', $user->getAuthIdentifier());
             }
-
-            return $user;
         } catch (\Exception $e) {
-            // Handle session regeneration errors, log them, etc.
-            throw new \RuntimeException('Failed to regenerate session: ' . $e->getMessage());
+            throw new \RuntimeException('Failed to regenerate session: '.$e->getMessage());
         }
+
+        return $user;
     }
 }
