@@ -332,10 +332,14 @@ class TransactionsModel extends Model
 
     public function updateTransaction(int $transactionId, array $data, int $userId): array
     {
-        $updated = DB::table('transactions')->where('tra_id', $transactionId)->where('tra_user_id', $userId)->update($data);
+        $transactionQuery = DB::table('transactions')->where('tra_id', $transactionId)->where('tra_user_id', $userId);
 
-        if ($updated === 0) {
-            throw new \InvalidArgumentException("Transaction with ID {$transactionId} not found or no changes made.");
+        if (! $transactionQuery->exists()) {
+            throw new \InvalidArgumentException("Transaction with ID {$transactionId} not found.");
+        }
+
+        if ($data !== []) {
+            $transactionQuery->update($data);
         }
 
         $transaction = DB::table('transactions')

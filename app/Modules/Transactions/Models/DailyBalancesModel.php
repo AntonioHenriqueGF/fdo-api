@@ -115,10 +115,14 @@ class DailyBalancesModel extends Model
 
     public function updateBalance(int $balanceId, array $data, int $userId): array
     {
-        $updated = DB::table('daily_balances')->where('dba_id', $balanceId)->where('dba_user_id', $userId)->update($data);
+        $balanceQuery = DB::table('daily_balances')->where('dba_id', $balanceId)->where('dba_user_id', $userId);
 
-        if ($updated === 0) {
-            throw new \InvalidArgumentException("Balance with ID {$balanceId} not found or no changes made.");
+        if (! $balanceQuery->exists()) {
+            throw new \InvalidArgumentException("Balance with ID {$balanceId} not found.");
+        }
+
+        if ($data !== []) {
+            $balanceQuery->update($data);
         }
 
         $balance = DB::table('daily_balances')
