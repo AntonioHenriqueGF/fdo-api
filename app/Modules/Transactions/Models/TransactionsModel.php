@@ -280,6 +280,10 @@ class TransactionsModel extends Model
             $query->where('tra_category_id', $filters['category_id']);
         }
 
+        if (isset($filters['rule_id'])) {
+            $query->where('tra_matched_rule_id', $filters['rule_id']);
+        }
+
         $result = [];
 
         $result['total'] = $query->count();
