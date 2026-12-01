@@ -9,6 +9,7 @@ use App\Modules\Categories\UseCases\DeleteRulesUseCases;
 use App\Modules\Categories\UseCases\ListRulesUseCases;
 use App\Modules\Categories\UseCases\ReprocessRulesUseCases;
 use App\Modules\Categories\UseCases\UpdateRulesUseCases;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class RulesController extends Controller
 {
@@ -19,7 +20,7 @@ class RulesController extends Controller
 
             return $this->successResponse('Rules retrieved successfully', $rules);
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while retrieving rules', $th->getMessage(), null, 500);
+            return $this->errorResponse('An error occurred while retrieving rules', $th->getMessage(), 500);
         }
     }
 
@@ -29,8 +30,10 @@ class RulesController extends Controller
             $rule = $useCase->execute($categoryId, $request->only(['pattern', 'priority']));
 
             return $this->successResponse('Rule created successfully', $rule, 201);
+        } catch (ModelNotFoundException $th) {
+            return $this->errorResponse($th->getMessage(), null, 404);
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while creating the rule', $th->getMessage(), null, 500);
+            return $this->errorResponse('An error occurred while creating the rule', $th->getMessage(), 500);
         }
     }
 
@@ -43,7 +46,7 @@ class RulesController extends Controller
         } catch (\RuntimeException $th) {
             return $this->errorResponse($th->getMessage(), null, 404);
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while deleting the rule', $th->getMessage(), null, 500);
+            return $this->errorResponse('An error occurred while deleting the rule', $th->getMessage(), 500);
         }
     }
 
@@ -56,7 +59,7 @@ class RulesController extends Controller
         } catch (\RuntimeException $th) {
             return $this->errorResponse($th->getMessage(), null, 404);
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while updating the rule', $th->getMessage(), null, 500);
+            return $this->errorResponse('An error occurred while updating the rule', $th->getMessage(), 500);
         }
     }
 
@@ -67,7 +70,7 @@ class RulesController extends Controller
 
             return $this->successResponse('Rules reprocessing job dispatched successfully');
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while dispatching the reprocessing job', $th->getMessage(), null, 500);
+            return $this->errorResponse('An error occurred while dispatching the reprocessing job', $th->getMessage(), 500);
         }
     }
 }

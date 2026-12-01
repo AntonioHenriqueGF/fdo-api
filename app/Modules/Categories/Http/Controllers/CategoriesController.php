@@ -31,7 +31,7 @@ class CategoriesController extends Controller
 
             return $this->successResponse('Category created successfully', $category, 201);
         } catch (\Throwable $th) {
-            return $this->errorResponse('An error occurred while creating the category', $th->getMessage(), null, 500);
+            return $this->errorResponse('An error occurred while creating the category', $th->getMessage(), 500);
         }
     }
 
