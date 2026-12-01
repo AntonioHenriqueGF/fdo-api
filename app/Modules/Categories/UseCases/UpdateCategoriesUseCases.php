@@ -2,6 +2,7 @@
 
 namespace App\Modules\Categories\UseCases;
 
+use App\Modules\Categories\Exceptions\DuplicateEntryException;
 use App\Modules\Categories\Models\CategoriesModel;
 use Illuminate\Support\Facades\Auth;
 
@@ -12,12 +13,13 @@ class UpdateCategoriesUseCases
     ) {
         //
     }
+
     public function execute(int $id, string $description): CategoriesModel
     {
         $user = Auth::user();
         $category = $this->categoriesModel->where('cat_user_id', $user->use_id)->find($id);
 
-        if (!$category) {
+        if (! $category) {
             throw new \RuntimeException('Category not found or does not belong to the user.');
         }
 
@@ -28,11 +30,12 @@ class UpdateCategoriesUseCases
             ->first();
 
         if ($existingCategory) {
-            throw new \RuntimeException('A category with the same description already exists for this user.');
+            throw new DuplicateEntryException('A category with the same description already exists for this user.');
         }
 
         $category->cat_description = $description;
         $category->save();
+
         return $category;
     }
 }

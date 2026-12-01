@@ -3,6 +3,7 @@
 namespace App\Modules\Categories\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Categories\Exceptions\DuplicateEntryException;
 use App\Modules\Categories\Http\Requests\CreateCategoriesRequest;
 use App\Modules\Categories\Http\Requests\UpdateCategoryIncomeRequest;
 use App\Modules\Categories\UseCases\CreateCategoriesUseCases;
@@ -30,6 +31,8 @@ class CategoriesController extends Controller
             $category = $useCase->execute($request->input('description'));
 
             return $this->successResponse('Category created successfully', $category, 201);
+        } catch (DuplicateEntryException $th) {
+            return $this->errorResponse($th->getMessage(), null, 409);
         } catch (\Throwable $th) {
             return $this->errorResponse('An error occurred while creating the category', $th->getMessage(), 500);
         }
@@ -54,6 +57,8 @@ class CategoriesController extends Controller
             $category = $useCase->execute($id, $request->input('description'));
 
             return $this->successResponse('Category updated successfully', $category);
+        } catch (DuplicateEntryException $th) {
+            return $this->errorResponse($th->getMessage(), null, 409);
         } catch (\RuntimeException $th) {
             return $this->errorResponse($th->getMessage(), null, 404);
         } catch (\Throwable $th) {

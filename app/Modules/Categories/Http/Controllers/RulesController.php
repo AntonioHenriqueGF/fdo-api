@@ -3,6 +3,7 @@
 namespace App\Modules\Categories\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Categories\Exceptions\DuplicateEntryException;
 use App\Modules\Categories\Http\Requests\CreateRulesRequest;
 use App\Modules\Categories\UseCases\CreateRulesUseCases;
 use App\Modules\Categories\UseCases\DeleteRulesUseCases;
@@ -32,6 +33,8 @@ class RulesController extends Controller
             return $this->successResponse('Rule created successfully', $rule, 201);
         } catch (ModelNotFoundException $th) {
             return $this->errorResponse($th->getMessage(), null, 404);
+        } catch (DuplicateEntryException $th) {
+            return $this->errorResponse($th->getMessage(), null, 409);
         } catch (\Throwable $th) {
             return $this->errorResponse('An error occurred while creating the rule', $th->getMessage(), 500);
         }
@@ -56,6 +59,8 @@ class RulesController extends Controller
             $rule = $useCase->execute($ruleId, $request->only(['pattern', 'priority']));
 
             return $this->successResponse('Rule updated successfully', $rule);
+        } catch (DuplicateEntryException $th) {
+            return $this->errorResponse($th->getMessage(), null, 409);
         } catch (\RuntimeException $th) {
             return $this->errorResponse($th->getMessage(), null, 404);
         } catch (\Throwable $th) {

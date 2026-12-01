@@ -2,6 +2,7 @@
 
 namespace App\Modules\Categories\UseCases;
 
+use App\Modules\Categories\Exceptions\DuplicateEntryException;
 use App\Modules\Categories\Models\CategoriesModel;
 use App\Modules\Categories\Models\RulesModel;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -20,6 +21,7 @@ class CreateRulesUseCases
      * @param  array{pattern: string, priority: int}  $data
      *
      * @throws ModelNotFoundException When the category does not exist or belongs to another user.
+     * @throws DuplicateEntryException When the category already has a rule with the same pattern.
      */
     public function execute(int $categoryId, array $data)
     {
@@ -40,7 +42,7 @@ class CreateRulesUseCases
             ->first();
 
         if ($existingRule) {
-            throw new \Exception('A rule with the same description already exists for this user.');
+            throw new DuplicateEntryException('A rule with the same pattern already exists in this category.');
         }
 
         $rule = $this->rulesModel->create([

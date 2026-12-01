@@ -2,6 +2,7 @@
 
 namespace App\Modules\Categories\UseCases;
 
+use App\Modules\Categories\Exceptions\DuplicateEntryException;
 use App\Modules\Categories\Models\CategoriesModel;
 use Illuminate\Support\Facades\Auth;
 
@@ -12,6 +13,7 @@ class CreateCategoriesUseCases
     ) {
         //
     }
+
     public function execute(string $description): CategoriesModel
     {
         $user = Auth::user();
@@ -22,7 +24,7 @@ class CreateCategoriesUseCases
             ->first();
 
         if ($existingCategory) {
-            throw new \RuntimeException('Category already exists for this user.');
+            throw new DuplicateEntryException('Category already exists for this user.');
         }
 
         $this->categoriesModel->cat_user_id = $user->use_id;
